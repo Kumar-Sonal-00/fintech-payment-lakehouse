@@ -4,6 +4,14 @@ bundle:
 include:
   - resources/*.yml
 
+variables:
+  catalog_name:
+    description: Target Unity Catalog name for the lakehouse
+    default: fintech_payment_dev
+  schema_prefix:
+    description: Prefix applied to schemas per environment
+    default: dev_
+
 targets:
   dev:
     mode: development
