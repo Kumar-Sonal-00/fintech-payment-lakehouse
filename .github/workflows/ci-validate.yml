@@ -46,8 +46,12 @@ jobs:
         uses: databricks/setup-cli@main
 
       - name: Validate bundle configuration against workspace
-        if: ${{ secrets.DATABRICKS_HOST != '' && secrets.DATABRICKS_TOKEN != '' }}
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-        run: databricks bundle validate -t dev --strict
+        run: |
+          if [ -z "$DATABRICKS_HOST" ] || [ -z "$DATABRICKS_TOKEN" ]; then
+            echo "DATABRICKS_HOST or DATABRICKS_TOKEN secret not set; skipping live workspace bundle validation."
+            exit 0
+          fi
+          databricks bundle validate -t dev --strict
