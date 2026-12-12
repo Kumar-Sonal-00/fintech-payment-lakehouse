@@ -1,4 +1,4 @@
-name: CI - Test & Validate Bundle
+﻿name: CI - Test & Validate Bundle
 
 on:
   push:
@@ -31,6 +31,6 @@ jobs:
 
       - name: Validate bundle configuration
         env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST || 'https://adb-0000000000000000.0.azuredatabricks.net' }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN || 'ci-validation-placeholder' }}
         run: databricks bundle validate -t dev
