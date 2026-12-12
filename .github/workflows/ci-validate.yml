@@ -21,16 +21,33 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pyspark delta-spark pytest
+          python -m pip install pyspark delta-spark pytest pyyaml
 
       - name: Run unit tests
         run: python -m pytest -v
 
+      - name: Check bundle YAML structure
+        run: |
+          python -c "
+          import glob, yaml
+          files = ['databricks.yml'] + sorted(glob.glob('resources/*.yml'))
+          for f in files:
+              with open(f) as fh:
+                  data = yaml.safe_load(fh)
+              assert isinstance(data, dict) and data, f'Invalid or empty YAML in {f}'
+          with open('databricks.yml') as fh:
+              root = yaml.safe_load(fh)
+          assert 'bundle' in root and 'name' in root['bundle'], 'Missing bundle.name'
+          assert 'targets' in root and 'dev' in root['targets'], 'Missing targets.dev'
+          print('Validated bundle YAML files:', files)
+          "
+
       - name: Install Databricks CLI
         uses: databricks/setup-cli@main
 
-      - name: Validate bundle configuration
+      - name: Validate bundle configuration against workspace
+        if: ${{ secrets.DATABRICKS_HOST != '' && secrets.DATABRICKS_TOKEN != '' }}
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-        run: databricks bundle validate -t dev
+        run: databricks bundle validate -t dev --strict
