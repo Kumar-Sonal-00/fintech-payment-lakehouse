@@ -1,0 +1,7 @@
+﻿{"event_id": "PAY-1001", "event_version": 1, "merchant_id": "M101", "amount": 250.00, "currency": "USD", "status": "CAPTURED", "event_ts": "2026-11-01T08:00:00Z", "_ingested_at": "2026-11-01T08:01:00Z"}
+{"event_id": "PAY-1002", "event_version": 1, "merchant_id": "M102", "amount": 499.00, "currency": "INR", "status": "AUTHORIZED", "event_ts": "2026-11-01T08:05:00Z", "_ingested_at": "2026-11-01T08:06:00Z"}
+{"event_id": "PAY-1002", "event_version": 2, "merchant_id": "M102", "amount": 499.00, "currency": "INR", "status": "CAPTURED", "event_ts": "2026-11-01T08:07:00Z", "_ingested_at": "2026-11-01T08:08:00Z"}
+{"event_id": "PAY-1003", "event_version": 1, "merchant_id": "M103", "amount": 120.50, "currency": "EUR", "status": "SETTLED", "event_ts": "2026-11-01T08:10:00Z", "_ingested_at": "2026-11-01T08:11:00Z"}
+{"event_id": "PAY-1004", "event_version": 1, "merchant_id": "M101", "amount": -25.00, "currency": "USD", "status": "FAILED", "event_ts": "2026-11-01T08:12:00Z", "_ingested_at": "2026-11-01T08:13:00Z"}
+{"event_id": "PAY-1005", "event_version": 1, "merchant_id": null, "amount": 75.00, "currency": "GBP", "status": "CAPTURED", "event_ts": "2026-11-01T08:15:00Z", "_ingested_at": "2026-11-01T08:16:00Z"}
+{"event_id": "PAY-1006", "event_version": 1, "merchant_id": "M104", "amount": 5000.00, "currency": "JPY", "status": "CAPTURED", "event_ts": "2026-11-01T08:20:00Z", "_ingested_at": "2026-11-01T08:21:00Z"}

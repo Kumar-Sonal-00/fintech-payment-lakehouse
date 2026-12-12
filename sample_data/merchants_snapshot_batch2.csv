@@ -1,0 +1,5 @@
+﻿merchant_id,merchant_name,tier,risk_rating,fee_bps,country_code
+M101,Acme Payments,PLATINUM,LOW,120,US
+M102,Bharat Pay Hub,GOLD,MEDIUM,185,IN
+M103,EuroLedger Ltd,GOLD,LOW,140,DE
+M104,Kansai Commerce,STANDARD,HIGH,210,JP

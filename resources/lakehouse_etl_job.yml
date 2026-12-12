@@ -1,0 +1,25 @@
+resources:
+  jobs:
+    fintech_payment_lakehouse_job:
+      name: "[${bundle.target}] Fintech Payment & Settlement Lakehouse"
+      tasks:
+        - task_key: bronze_to_silver
+          python_wheel_task:
+            package_name: fintech_payment_lakehouse
+            entry_point: bronze_to_silver
+          job_cluster_key: shared_cluster
+
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          python_wheel_task:
+            package_name: fintech_payment_lakehouse
+            entry_point: silver_to_gold
+          job_cluster_key: shared_cluster
+
+      job_clusters:
+        - job_cluster_key: shared_cluster
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "Standard_DS3_v2"
+            num_workers: 2
