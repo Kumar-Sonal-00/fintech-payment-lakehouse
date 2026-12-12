@@ -16,16 +16,12 @@ targets:
   dev:
     mode: development
     default: true
-    workspace:
-      host: ${DATABRICKS_HOST}
     variables:
       catalog_name: fintech_dev
       schema_prefix: dev_
 
   prod:
     mode: production
-    workspace:
-      host: ${DATABRICKS_HOST}
     variables:
       catalog_name: fintech_prod
       schema_prefix: ""
