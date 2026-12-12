@@ -31,5 +31,6 @@ jobs:
 
       - name: Validate bundle configuration
         env:
-          DATABRICKS_HOST: https://example.cloud.databricks.com
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: databricks bundle validate -t dev
