@@ -1,3 +1,5 @@
+﻿from decimal import Decimal
+
 from delta.tables import DeltaTable
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
@@ -125,15 +127,14 @@ def build_fact_payments(silver_payments_df: DataFrame, dim_merchant_df: DataFram
         )
     )
 
+    fee_rate = F.coalesce(F.col("m.merchant_fee_bps").cast("decimal(10,0)"), F.lit(0)) / F.lit(Decimal("10000"))
+
     return (
         silver_payments_df.alias("p")
         .join(current_merchants.alias("m"), on="merchant_id", how="left")
         .withColumn(
             "estimated_fee_amount",
-            F.round(
-                F.col("amount_clean") * (F.coalesce(F.col("merchant_fee_bps"), F.lit(0)) / F.lit(10000.0)),
-                4,
-            ),
+            F.round(F.col("p.amount_clean").cast("decimal(18,4)") * fee_rate, 4).cast("decimal(18,4)"),
         )
         .select(
             "p.event_id",
@@ -142,7 +143,7 @@ def build_fact_payments(silver_payments_df: DataFrame, dim_merchant_df: DataFram
             "m.merchant_risk_rating",
             "p.status",
             "p.currency",
-            "p.amount_clean",
+            F.col("p.amount_clean").cast("decimal(18,4)").alias("amount_clean"),
             "estimated_fee_amount",
             "p.event_ts_parsed",
             "p.event_date",
