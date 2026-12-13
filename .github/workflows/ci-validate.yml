@@ -21,7 +21,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pyspark delta-spark pytest pyyaml
+          python -m pip install -e . pytest pyyaml
 
       - name: Run unit tests
         run: python -m pytest -v
@@ -51,7 +51,7 @@ jobs:
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
           if [ -z "$DATABRICKS_HOST" ] || [ -z "$DATABRICKS_TOKEN" ]; then
-            echo "DATABRICKS_HOST or DATABRICKS_TOKEN secret not set; skipping live workspace bundle validation."
-            exit 0
+            echo "ERROR: DATABRICKS_HOST and DATABRICKS_TOKEN secrets must be configured for bundle validation."
+            exit 1
           fi
           databricks bundle validate -t dev --strict

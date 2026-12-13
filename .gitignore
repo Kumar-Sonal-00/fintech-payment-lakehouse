@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local lakehouse & Spark/Delta artifacts
+lakehouse/
+spark-warehouse/
+derby.log
+metastore_db/
