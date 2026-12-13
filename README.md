@@ -57,7 +57,8 @@ Verified locally with `pytest` and in GitHub Actions CI on synthetic fixtures in
 
 - **Payments fixture (`sample_data/payments_batch_01.json`):** `7` raw input records -> `3` unique valid events promoted to Silver (`PAY-1001`, `PAY-1002` deduplicated to `event_version = 2`, `PAY-1003`), `3` quarantined records (`PAY-1004` `INVALID_AMOUNT`, `PAY-1005` `MISSING_MERCHANT_ID`, `PAY-1006` `UNSUPPORTED_CURRENCY`), plus unit tests covering `None`, empty, and whitespace-only currencies.
 - **Merchant SCD2 & point-in-time fact enrichment (`tests/test_scd2.py`):** Executes real Delta `MERGE` on `dim_merchant` (`4` initial merchants), closes changed rows (`effective_to` populated, `is_current = false`) and inserts updated active rows on snapshot changes (`M102` tier/fee update), keeps unchanged merchants active (`M101`), and computes `estimated_fee_amount` in `DECIMAL(18, 4)` with explicit unmatched-merchant handling.
-- **Automated CI (`.github/workflows/ci-validate.yml`):** Installs the package, runs `pytest -v`, validates bundle YAML files, and runs `databricks bundle validate -t dev --strict` (requiring `DATABRICKS_HOST` and `DATABRICKS_TOKEN` secrets).
+
+- **Automated CI (`.github/workflows/ci-validate.yml`):** Sets up Java 17 and Python 3.11, installs the package, runs `pytest -v`, validates bundle YAML files, and runs `databricks bundle validate -t dev --strict` when `DATABRICKS_HOST` and `DATABRICKS_TOKEN` secrets are configured (skipping live workspace validation cleanly when absent).
 
 ## Repository Structure
 
