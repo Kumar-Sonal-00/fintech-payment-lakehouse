@@ -89,3 +89,9 @@ Verified locally with `pytest` and in GitHub Actions CI on synthetic fixtures in
     python -m pytest -v
 
 (Note: Datasets in `sample_data/` are synthetic test fixtures created for local verification and portfolio demonstration.)
+
+## Execution & Gold Output
+
+![Local Test Suite Run](docs/images/workflow_run.png)
+
+![Gold Dimension & Fact Output](docs/images/gold_tables.png)
