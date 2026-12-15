@@ -2,27 +2,32 @@
 
 import argparse
 from pathlib import Path
+
 from delta import configure_spark_with_delta_pip
 from delta.tables import DeltaTable
 from pyspark.sql import SparkSession
-from src.transformations.silver_to_gold import (
-    apply_merchant_scd2,
-    build_fact_payments,
-    build_merchant_scd2_updates,
-)
+from src.transformations.silver_to_gold import (apply_merchant_scd2,
+                                                build_fact_payments,
+                                                build_merchant_scd2_updates)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def _get_spark(app_name: str = "FintechSilverToGold") -> SparkSession:
+def _get_spark(app_name: str = "FintechSilverToGold", lakehouse_dir: Path | None = None) -> SparkSession:
+    ivy_dir = (lakehouse_dir or (REPO_ROOT / "lakehouse")) / ".ivy"
+    ivy_dir.mkdir(parents=True, exist_ok=True)
     builder = (
         SparkSession.builder.appName(app_name)
         .master("local[1]")
+        .config("spark.driver.host", "127.0.0.1")
+        .config("spark.jars.ivy", str(ivy_dir))
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.ui.enabled", "false")
     )
-    return configure_spark_with_delta_pip(builder).getOrCreate()
+    session = configure_spark_with_delta_pip(builder).getOrCreate()
+    session.sparkContext.setLogLevel("ERROR")
+    return session
 
 
 def run_silver_to_gold(
@@ -34,7 +39,7 @@ def run_silver_to_gold(
     spark: SparkSession | None = None,
 ) -> None:
     owns_session = spark is None
-    session = spark or _get_spark()
+    session = spark or _get_spark(lakehouse_dir=dim_merchant_delta_path.parents[1])
     try:
         snapshot_df = session.read.option("header", True).csv(str(merchants_snapshot_path))
 

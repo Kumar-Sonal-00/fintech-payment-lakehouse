@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+
 from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 from src.transformations.bronze_to_silver import clean_and_quarantine_payments
@@ -9,15 +10,21 @@ from src.transformations.bronze_to_silver import clean_and_quarantine_payments
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def _get_spark(app_name: str = "FintechBronzeToSilver") -> SparkSession:
+def _get_spark(app_name: str = "FintechBronzeToSilver", lakehouse_dir: Path | None = None) -> SparkSession:
+    ivy_dir = (lakehouse_dir or (REPO_ROOT / "lakehouse")) / ".ivy"
+    ivy_dir.mkdir(parents=True, exist_ok=True)
     builder = (
         SparkSession.builder.appName(app_name)
         .master("local[1]")
+        .config("spark.driver.host", "127.0.0.1")
+        .config("spark.jars.ivy", str(ivy_dir))
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.ui.enabled", "false")
     )
-    return configure_spark_with_delta_pip(builder).getOrCreate()
+    session = configure_spark_with_delta_pip(builder).getOrCreate()
+    session.sparkContext.setLogLevel("ERROR")
+    return session
 
 
 def run_bronze_to_silver(
@@ -28,7 +35,7 @@ def run_bronze_to_silver(
     spark: SparkSession | None = None,
 ) -> None:
     owns_session = spark is None
-    session = spark or _get_spark()
+    session = spark or _get_spark(lakehouse_dir=bronze_delta_path.parents[1])
     try:
         raw_df = session.read.json(str(input_path))
         raw_df.write.format("delta").mode("overwrite").save(str(bronze_delta_path))
