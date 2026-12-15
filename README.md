@@ -8,7 +8,7 @@ Databricks & Delta Lake portfolio project demonstrating Medallion ETL, quarantin
 
 In fintech payment and settlement pipelines, two operational challenges come up constantly:
 
-1. **Dirty or duplicate event streams:** Upstream payment gateways and event producers can emit malformed or invalid transactions—such as non-positive/invalid amounts (`INVALID_AMOUNT`), missing merchant identifiers (`MISSING_MERCHANT_ID`), or missing/blank/unsupported currencies (`UNSUPPORTED_CURRENCY`)—as well as duplicate or out-of-order retries for the same `event_id`. Aborting an entire batch on a bad record delays settlement reporting, while blindly ingesting duplicates inflates transaction volume and revenue.
+1. **Dirty or duplicate event streams:** Upstream payment gateways and event producers can emit malformed or invalid transactions—such as non-positive or invalid amounts (`INVALID_AMOUNT`), missing merchant identifiers (`MISSING_MERCHANT_ID`), or missing/blank/unsupported currencies (`UNSUPPORTED_CURRENCY`)—as well as duplicate or out-of-order retries for the same `event_id`. Aborting an entire batch on a bad record delays settlement reporting, while blindly ingesting duplicates inflates transaction volume and revenue.
 2. **Mutable merchant terms over time:** Merchants change `tier`, `risk_rating`, `fee_bps`, `merchant_name`, and `country_code` across snapshots. Overwriting dimension attributes in place rewrites history and makes historical fee calculations inaccurate.
 
 This project implements a **Fintech Payment & Settlement Lakehouse** using **PySpark**, **Delta Lake**, **SQL**, **Databricks Asset Bundles**, and **GitHub Actions** CI to address both problems across a **Medallion Architecture** with explicit quarantine routing and **Slowly Changing Dimension Type 2 (SCD2)** tracking.
@@ -57,7 +57,6 @@ Verified locally with `pytest` and in GitHub Actions CI on synthetic fixtures in
 
 - **Payments fixture (`sample_data/payments_batch_01.json`):** `7` raw input records -> `3` unique valid events promoted to Silver (`PAY-1001`, `PAY-1002` deduplicated to `event_version = 2`, `PAY-1003`), `3` quarantined records (`PAY-1004` `INVALID_AMOUNT`, `PAY-1005` `MISSING_MERCHANT_ID`, `PAY-1006` `UNSUPPORTED_CURRENCY`), plus unit tests covering `None`, empty, and whitespace-only currencies.
 - **Merchant SCD2 & point-in-time fact enrichment (`tests/test_scd2.py`):** Executes real Delta `MERGE` on `dim_merchant` (`4` initial merchants), closes changed rows (`effective_to` populated, `is_current = false`) and inserts updated active rows on snapshot changes (`M102` tier/fee update), keeps unchanged merchants active (`M101`), and computes `estimated_fee_amount` in `DECIMAL(18, 4)` with explicit unmatched-merchant handling.
-
 - **Automated CI (`.github/workflows/ci-validate.yml`):** Sets up Java 17 and Python 3.11, installs the package, runs `pytest -v`, validates bundle YAML files, and runs `databricks bundle validate -t dev --strict` when `DATABRICKS_HOST` and `DATABRICKS_TOKEN` secrets are configured (skipping live workspace validation cleanly when absent).
 
 ## Repository Structure
@@ -85,6 +84,7 @@ Verified locally with `pytest` and in GitHub Actions CI on synthetic fixtures in
 ### Run Local Medallion Drivers
 
 ```powershell
+$env:PYTHONPATH = "."
 python -m src.jobs.bronze_to_silver
 python -m src.jobs.silver_to_gold --run-ts "2026-11-01T00:00:00Z"
 
